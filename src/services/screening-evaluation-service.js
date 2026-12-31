@@ -45,6 +45,18 @@ export function createScreeningEvaluationService(deps) {
       return deps.store.collection('screening_results')
         .findWhere((r) => r.applicationId === applicationId)[0] ?? null;
     },
+    evaluateJob(jobId, options = {}) {
+      deps.store.collection('jobs').get(jobId);
+      const applications = deps.store.collection('applications').findWhere((a) => a.jobId === jobId);
+      const items = applications.map((a) => this.evaluate(a.id, options));
+      return {
+        jobId,
+        evaluated: items.length,
+        shortlisted: items.filter((i) => i.decision === 'shortlist').length,
+        rejected: items.filter((i) => i.decision === 'reject').length,
+        items,
+      };
+    },
   };
 }
 
