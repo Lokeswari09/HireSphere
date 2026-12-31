@@ -2,9 +2,9 @@ import { createApplication } from '../src/app.js';
 
 let counter = 0;
 
-export async function createTestContext(role = 'admin') {
+export async function createTestContext(role = 'admin', options = {}) {
   counter += 1;
-  const app = createApplication({ env: { NODE_ENV: 'test' } });
+  const app = createApplication({ env: { NODE_ENV: 'test' }, ...options });
   const response = await app.handle({
     method: 'POST',
     path: '/api/auth/register',
