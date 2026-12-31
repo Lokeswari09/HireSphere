@@ -36,6 +36,24 @@ export function createCandidateService({ store }) {
       if (data.email) assertUniqueEmail(data.email, id);
       return repo().update(id, data, input.version);
     },
+    addTags(id, tags) {
+      const existing = repo().get(id);
+      if (!Array.isArray(tags) || tags.length === 0 || tags.some((t) => typeof t !== 'string' || !t.trim())) {
+        throw new ValidationError('Invalid tags', { tags: 'must be a non-empty array of strings' });
+      }
+      const clean = tags.map((t) => t.trim().toLowerCase());
+      if (clean.some((t) => t.length > 40)) {
+        throw new ValidationError('Invalid tags', { tags: 'each tag must be at most 40 characters' });
+      }
+      const merged = [...new Set([...(existing.tags ?? []), ...clean])].slice(0, 20);
+      return repo().update(id, { tags: merged }, existing.version);
+    },
+    removeTag(id, tag) {
+      const existing = repo().get(id);
+      const target = String(tag).trim().toLowerCase();
+      const tags = (existing.tags ?? []).filter((t) => t !== target);
+      return repo().update(id, { tags }, existing.version);
+    },
     removeCandidate(id) {
       return repo().remove(id);
     },
