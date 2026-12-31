@@ -1,5 +1,5 @@
 import { JOB_STATUSES } from '../core/constants.js';
-import { ValidationError } from '../core/errors.js';
+import { ConflictError, ValidationError } from '../core/errors.js';
 import { validateJobInput } from '../domain/job.js';
 import { filterBy, matchesText, paginate, sortBy } from '../core/query.js';
 
@@ -58,9 +58,10 @@ export function createJobService({ store }) {
       items = sortBy(items, query.sort ?? 'createdAt', query.order);
       return paginate(items, query);
     },
-    updateJob(id, input) {
+    updateJob(id, input, expectedVersion = null) {
       const existing = repo().get(id);
-      if (typeof input?.version !== 'number') {
+      const version = Number(input?.version ?? expectedVersion);
+      if (!Number.isInteger(version)) {
         throw new ValidationError('version is required for updates', { version: 'is required' });
       }
       const data = validateJobInput(input, { partial: true });
@@ -69,7 +70,14 @@ export function createJobService({ store }) {
         throw new ValidationError('Invalid job status', { status: `must be one of: ${JOB_STATUSES.join(', ')}` });
       }
       checkRanges({ ...existing, ...data });
-      return repo().update(id, data, input.version);
+      return repo().update(id, data, version);
+    },
+    archiveJob(id, expectedVersion = null) {
+      const existing = repo().get(id);
+      if (expectedVersion !== null && existing.version !== Number(expectedVersion)) {
+        throw new ConflictError('Job was modified concurrently', { currentVersion: existing.version });
+      }
+      return repo().update(id, { status: 'archived' }, existing.version);
     },
   };
 }
