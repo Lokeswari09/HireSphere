@@ -18,6 +18,7 @@ import { registerJobSearchRoutes } from './api/job-search-routes.js';
 import { registerCandidateRoutes } from './api/candidate-routes.js';
 import { registerCandidateNotesRoutes } from './api/candidate-notes-routes.js';
 import { registerCandidateResumeRoutes } from './api/candidate-resume-routes.js';
+import { registerCandidatePrivacyRoutes } from './api/candidate-privacy-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -49,5 +50,6 @@ export function createApplication(options = {}) {
   registerCandidateRoutes(app);
   registerCandidateNotesRoutes(app);
   registerCandidateResumeRoutes(app);
+  registerCandidatePrivacyRoutes(app);
   return app;
 }
