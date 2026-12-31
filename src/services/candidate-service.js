@@ -1,5 +1,6 @@
 import { ConflictError, ValidationError } from '../core/errors.js';
 import { validateCandidateInput } from '../domain/candidate.js';
+import { filterBy, matchesText, paginate, sortBy } from '../core/query.js';
 
 export function createCandidateService({ store }) {
   const repo = () => store.collection('candidates');
@@ -24,8 +25,13 @@ export function createCandidateService({ store }) {
     getCandidate(id) {
       return repo().get(id);
     },
-    listCandidates() {
-      return repo().list();
+    listCandidates(query = {}) {
+      let items = repo().list();
+      items = filterBy(items, { source: query.source });
+      if (query.tag) items = items.filter((c) => (c.tags ?? []).includes(query.tag.toLowerCase()));
+      if (query.q) items = items.filter((c) => matchesText(c, ['fullName', 'email', 'location', 'headline', 'tags'], query.q));
+      items = sortBy(items, query.sort ?? 'createdAt', query.order);
+      return paginate(items, query);
     },
     updateCandidate(id, input) {
       const existing = repo().get(id);

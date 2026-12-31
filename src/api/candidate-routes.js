@@ -7,7 +7,7 @@ export function registerCandidateRoutes(app) {
   app.context.services.candidates = candidates;
   const manage = [requireRoles('admin', 'recruiter')];
 
-  app.get('/api/candidates', (ctx) => ({ status: 200, body: { items: candidates.listCandidates(ctx.query) } }));
+  app.get('/api/candidates', (ctx) => ({ status: 200, body: candidates.listCandidates(ctx.query) }));
   app.post('/api/candidates', manage, (ctx) => created(ctx, candidates.createCandidate(ctx.body)));
   app.post('/api/candidates/:id/tags', manage, (ctx) => ({
     status: 200,
