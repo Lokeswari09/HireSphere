@@ -46,5 +46,34 @@ export function validateJobInput(input, { partial = false } = {}) {
     }
     out.skills = [...new Set(data.skills.map((s) => s.trim()).filter(Boolean))];
   }
+  for (const field of ['salaryMin', 'salaryMax']) {
+    if (data[field] !== undefined && data[field] !== null) {
+      const value = Number(data[field]);
+      if (!Number.isFinite(value) || value < 0) {
+        throw new ValidationError(`Invalid ${field}`, { [field]: 'must be a non-negative number' });
+      }
+      out[field] = value;
+    }
+  }
+  if (out.salaryMin !== undefined && out.salaryMax !== undefined && out.salaryMin > out.salaryMax) {
+    throw new ValidationError('Invalid salary range', { salaryMax: 'must be greater than or equal to salaryMin' });
+  }
+  if (data.headcount !== undefined && data.headcount !== null) {
+    const headcount = Number(data.headcount);
+    if (!Number.isInteger(headcount) || headcount < 1 || headcount > 1000) {
+      throw new ValidationError('Invalid headcount', { headcount: 'must be an integer between 1 and 1000' });
+    }
+    out.headcount = headcount;
+  }
+  for (const field of ['opensAt', 'closesAt']) {
+    if (data[field] !== undefined && data[field] !== null) {
+      const time = Date.parse(data[field]);
+      if (Number.isNaN(time)) throw new ValidationError(`Invalid ${field}`, { [field]: 'must be a valid ISO date' });
+      out[field] = new Date(time).toISOString();
+    }
+  }
+  if (out.opensAt && out.closesAt && Date.parse(out.closesAt) <= Date.parse(out.opensAt)) {
+    throw new ValidationError('Invalid job schedule', { closesAt: 'must be after opensAt' });
+  }
   return out;
 }

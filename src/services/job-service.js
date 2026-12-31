@@ -11,20 +11,36 @@ export function createJobService({ store }) {
     }
   }
 
+  function checkRanges(record) {
+    if (record.salaryMin !== undefined && record.salaryMax !== undefined && record.salaryMin > record.salaryMax) {
+      throw new ValidationError('Invalid salary range', { salaryMax: 'must be >= salaryMin' });
+    }
+    if (record.opensAt && record.closesAt && Date.parse(record.closesAt) <= Date.parse(record.opensAt)) {
+      throw new ValidationError('Invalid job schedule', { closesAt: 'must be after opensAt' });
+    }
+  }
+
   return {
     createJob(input) {
       const data = validateJobInput(input);
       assertDepartment(data.departmentId);
-      return repo().insert({
+      const record = {
         ...data,
         description: data.description ?? '',
         location: data.location ?? 'Remote',
         employmentType: data.employmentType ?? 'full-time',
         skills: data.skills ?? [],
+        headcount: data.headcount ?? 1,
+        salaryMin: data.salaryMin ?? null,
+        salaryMax: data.salaryMax ?? null,
+        opensAt: data.opensAt ?? null,
+        closesAt: data.closesAt ?? null,
         status: 'draft',
         postedAt: null,
         closedAt: null,
-      }, 'job');
+      };
+      checkRanges(record);
+      return repo().insert(record, 'job');
     },
     getJob(id) {
       return repo().get(id);
@@ -42,6 +58,7 @@ export function createJobService({ store }) {
       if (data.status && !JOB_STATUSES.includes(data.status)) {
         throw new ValidationError('Invalid job status', { status: `must be one of: ${JOB_STATUSES.join(', ')}` });
       }
+      checkRanges({ ...existing, ...data });
       return repo().update(id, data, input.version);
     },
   };
