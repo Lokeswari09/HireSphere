@@ -34,6 +34,7 @@ import { registerInterviewFeedbackRoutes } from './api/interview-feedback-routes
 import { registerInterviewSummaryRoutes } from './api/interview-summary-routes.js';
 import { registerInterviewCalendarRoutes } from './api/interview-calendar-routes.js';
 import { registerInterviewReminderRoutes } from './api/interview-reminder-routes.js';
+import { registerInterviewReportRoutes } from './api/interview-report-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -81,5 +82,6 @@ export function createApplication(options = {}) {
   registerInterviewSummaryRoutes(app);
   registerInterviewCalendarRoutes(app);
   registerInterviewReminderRoutes(app);
+  registerInterviewReportRoutes(app);
   return app;
 }
