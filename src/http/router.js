@@ -1,6 +1,10 @@
 export function createRouter() {
   const routes = [];
 
+  function specificity(route) {
+    return route.segments.reduce((sum, segment) => sum + (segment.startsWith(':') ? 0 : 1), 0);
+  }
+
   function add(method, pattern, handler, { middleware = [] } = {}) {
     routes.push({
       method: method.toUpperCase(),
@@ -8,6 +12,7 @@ export function createRouter() {
       handler,
       middleware,
     });
+    routes.sort((a, b) => specificity(b) - specificity(a));
   }
 
   function match(method, pathname) {

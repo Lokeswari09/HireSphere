@@ -103,7 +103,7 @@ export function createApp({ context, middleware = [] } = {}) {
       const rawBody = chunks.length ? Buffer.concat(chunks).toString('utf8') : undefined;
       const response = await handle({ method: req.method, path: req.url, headers: req.headers, rawBody });
       res.writeHead(response.status, response.headers);
-      res.end(response.body === null ? '' : JSON.stringify(response.body));
+      res.end(response.body === null ? '' : (typeof response.body === 'string' ? response.body : JSON.stringify(response.body)));
     });
     return new Promise((resolve) => server.listen(port, () => resolve(server)));
   }
