@@ -64,6 +64,28 @@ export function createInterviewService({ store }) {
       if (panel.length === 0) throw new ValidationError('Panel cannot be empty', { userId: 'at least one member required' });
       return repo().update(id, { panel }, existing.version);
     },
+    reschedule(id, input) {
+      const existing = repo().get(id);
+      const version = Number(input?.version);
+      if (!Number.isInteger(version)) {
+        throw new ValidationError('version is required for rescheduling', { version: 'is required' });
+      }
+      const data = validateInterviewInput({
+        ...existing,
+        ...input,
+        applicationId: existing.applicationId,
+        interviewerId: existing.interviewerId,
+      }, { partial: true });
+      assertNoConflict({ ...existing, ...data }, id);
+      const updated = repo().update(id, data, version);
+      store.collection('interview_events').insert({
+        interviewId: id,
+        type: 'rescheduled',
+        previousAt: existing.scheduledAt,
+        scheduledAt: updated.scheduledAt,
+      });
+      return updated;
+    },
     transitionInterview(id, next) {
       const existing = repo().get(id);
       assertInterviewTransition(existing.status, next);
