@@ -22,6 +22,7 @@ import { registerCandidatePrivacyRoutes } from './api/candidate-privacy-routes.j
 import { registerApplicationRoutes } from './api/application-routes.js';
 import { registerPipelineRoutes } from './api/pipeline-routes.js';
 import { registerResumeProfileRoutes } from './api/resume-profile-routes.js';
+import { registerSkillsRoutes } from './api/skills-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -57,5 +58,6 @@ export function createApplication(options = {}) {
   registerApplicationRoutes(app);
   registerPipelineRoutes(app);
   registerResumeProfileRoutes(app);
+  registerSkillsRoutes(app);
   return app;
 }
