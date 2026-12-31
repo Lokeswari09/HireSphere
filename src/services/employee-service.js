@@ -53,6 +53,23 @@ export function createEmployeeService({ store }) {
       repo().get(id);
       return store.collection('employee_events').findWhere((e) => e.employeeId === id);
     },
+    setManager(id, managerId) {
+      const existing = repo().get(id);
+      const next = managerId === null || managerId === '' ? null : managerId;
+      if (next === existing.id) throw new ValidationError('An employee cannot manage themselves', { managerId: 'invalid manager' });
+      if (next) {
+        const manager = repo().find(next);
+        if (!manager) throw new ValidationError('Unknown manager', { managerId: 'unknown employee' });
+        let cursor = manager;
+        const seen = new Set([existing.id]);
+        while (cursor) {
+          if (seen.has(cursor.id)) throw new ValidationError('Manager assignment would create a reporting cycle', { managerId: 'cycle detected' });
+          seen.add(cursor.id);
+          cursor = cursor.managerId ? repo().find(cursor.managerId) : null;
+        }
+      }
+      return repo().update(id, { managerId: next }, existing.version);
+    },
     listEmployees(query = {}) {
       let items = repo().list();
       if (query.departmentId) items = items.filter((e) => e.departmentId === query.departmentId);
