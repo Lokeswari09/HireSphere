@@ -25,6 +25,7 @@ import { registerResumeProfileRoutes } from './api/resume-profile-routes.js';
 import { registerSkillsRoutes } from './api/skills-routes.js';
 import { registerJobMatchRoutes } from './api/job-match-routes.js';
 import { registerScreeningRulesRoutes } from './api/screening-rules-routes.js';
+import { registerScreeningEvaluationRoutes } from './api/screening-evaluation-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -63,5 +64,6 @@ export function createApplication(options = {}) {
   registerSkillsRoutes(app);
   registerJobMatchRoutes(app);
   registerScreeningRulesRoutes(app);
+  registerScreeningEvaluationRoutes(app);
   return app;
 }
