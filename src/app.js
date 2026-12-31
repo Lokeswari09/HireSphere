@@ -42,6 +42,7 @@ import { registerOnboardingChecklistRoutes } from './api/onboarding-checklist-ro
 import { registerEmployeeContactRoutes } from './api/employee-contact-routes.js';
 import { registerCompensationRoutes } from './api/compensation-routes.js';
 import { registerLeaveRoutes } from './api/leave-routes.js';
+import { registerPerformanceReviewRoutes } from './api/performance-review-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -97,5 +98,6 @@ export function createApplication(options = {}) {
   registerEmployeeContactRoutes(app);
   registerCompensationRoutes(app);
   registerLeaveRoutes(app);
+  registerPerformanceReviewRoutes(app);
   return app;
 }
