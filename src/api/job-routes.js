@@ -7,7 +7,7 @@ export function registerJobRoutes(app) {
   app.context.services.jobs = jobs;
   const manage = [requireRoles('admin', 'recruiter', 'manager')];
 
-  app.get('/api/jobs', (ctx) => ({ status: 200, body: { items: jobs.listJobs() } }));
+  app.get('/api/jobs', (ctx) => ({ status: 200, body: jobs.listJobs(ctx.query) }));
   app.post('/api/jobs', manage, (ctx) => created(ctx, jobs.createJob(ctx.body)));
   app.get('/api/jobs/:id', (ctx) => ({ status: 200, body: jobs.getJob(ctx.params.id) }));
   app.patch('/api/jobs/:id', manage, (ctx) => ({ status: 200, body: jobs.updateJob(ctx.params.id, ctx.body) }));

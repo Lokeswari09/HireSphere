@@ -1,6 +1,7 @@
 import { JOB_STATUSES } from '../core/constants.js';
 import { ValidationError } from '../core/errors.js';
 import { validateJobInput } from '../domain/job.js';
+import { filterBy, matchesText, paginate, sortBy } from '../core/query.js';
 
 export function createJobService({ store }) {
   const repo = () => store.collection('jobs');
@@ -40,13 +41,22 @@ export function createJobService({ store }) {
         closedAt: null,
       };
       checkRanges(record);
-      return repo().insert(record, 'job');
+      return repo().insert(record);
     },
     getJob(id) {
       return repo().get(id);
     },
-    listJobs() {
-      return repo().list();
+    listJobs(query = {}) {
+      let items = repo().list();
+      items = filterBy(items, {
+        status: query.status,
+        departmentId: query.departmentId,
+        employmentType: query.employmentType,
+        location: query.location,
+      });
+      if (query.q) items = items.filter((job) => matchesText(job, ['title', 'description', 'location', 'skills'], query.q));
+      items = sortBy(items, query.sort ?? 'createdAt', query.order);
+      return paginate(items, query);
     },
     updateJob(id, input) {
       const existing = repo().get(id);
