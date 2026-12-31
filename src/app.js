@@ -3,6 +3,8 @@ import { createClock } from './core/clock.js';
 import { createLogger } from './core/logger.js';
 import { createStore } from './storage/store.js';
 import { createApp as createHttpApp } from './http/app.js';
+import { createAuthService } from './services/auth-service.js';
+import { registerAuthRoutes } from './api/auth-routes.js';
 
 export function createApplication(options = {}) {
   const config = options.config ?? loadConfig(options.env ?? {});
@@ -14,5 +16,9 @@ export function createApplication(options = {}) {
   const persistPath = config.persist ? `${config.dataDir}/store.json` : null;
   const store = options.store ?? createStore({ clock, persistPath });
   if (config.persist) store.load();
-  return createHttpApp({ context: { config, clock, logger, store } });
+
+  const app = createHttpApp({ context: { config, clock, logger, store, services: {} } });
+  app.context.services.auth = createAuthService({ store, config, clock });
+  registerAuthRoutes(app);
+  return app;
 }
