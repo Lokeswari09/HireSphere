@@ -45,6 +45,24 @@ export function createInterviewService({ store }) {
         panel: [data.interviewerId],
       });
     },
+    addPanelMember(id, userId) {
+      const existing = repo().get(id);
+      if (typeof userId !== 'string' || !userId) {
+        throw new ValidationError('Invalid panel member', { userId: 'is required' });
+      }
+      if (!store.collection('users').find(userId)) {
+        throw new ValidationError('Unknown panel member', { userId: 'unknown user' });
+      }
+      if ((existing.panel ?? []).includes(userId)) return existing;
+      assertNoConflict({ ...existing, panel: [...(existing.panel ?? []), userId] }, id);
+      return repo().update(id, { panel: [...(existing.panel ?? []), userId] }, existing.version);
+    },
+    removePanelMember(id, userId) {
+      const existing = repo().get(id);
+      const panel = (existing.panel ?? []).filter((member) => member !== userId);
+      if (panel.length === 0) throw new ValidationError('Panel cannot be empty', { userId: 'at least one member required' });
+      return repo().update(id, { panel }, existing.version);
+    },
     getInterview(id) {
       return repo().get(id);
     },
