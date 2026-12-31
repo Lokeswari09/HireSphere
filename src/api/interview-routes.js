@@ -9,6 +9,10 @@ export function registerInterviewRoutes(app) {
 
   app.get('/api/interviews', (ctx) => ({ status: 200, body: interviews.listInterviews(ctx.query) }));
   app.post('/api/interviews', manage, (ctx) => created(ctx, interviews.createInterview(ctx.body)));
+  app.patch('/api/interviews/:id/reschedule', manage, (ctx) => ({
+    status: 200,
+    body: interviews.reschedule(ctx.params.id, ctx.body),
+  }));
   app.post('/api/interviews/:id/status', manage, (ctx) => ({
     status: 200,
     body: interviews.transitionInterview(ctx.params.id, ctx.body?.status),
