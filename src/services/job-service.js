@@ -1,6 +1,6 @@
 import { JOB_STATUSES } from '../core/constants.js';
-import { ConflictError, ValidationError } from '../core/errors.js';
-import { validateJobInput } from '../domain/job.js';
+import { ConflictError, NotFoundError, ValidationError } from '../core/errors.js';
+import { slugify, validateJobInput } from '../domain/job.js';
 import { filterBy, matchesText, paginate, sortBy } from '../core/query.js';
 
 export function createJobService({ store }) {
@@ -21,12 +21,24 @@ export function createJobService({ store }) {
     }
   }
 
+  function uniqueSlug(title, excludeId = null) {
+    const base = slugify(title);
+    let candidate = base;
+    let suffix = 2;
+    while (repo().findWhere((job) => job.slug === candidate && job.id !== excludeId).length > 0) {
+      candidate = `${base}-${suffix}`;
+      suffix += 1;
+    }
+    return candidate;
+  }
+
   return {
     createJob(input) {
       const data = validateJobInput(input);
       assertDepartment(data.departmentId);
       const record = {
         ...data,
+        slug: uniqueSlug(data.title),
         description: data.description ?? '',
         location: data.location ?? 'Remote',
         employmentType: data.employmentType ?? 'full-time',
@@ -45,6 +57,9 @@ export function createJobService({ store }) {
     },
     getJob(id) {
       return repo().get(id);
+    },
+    getBySlug(slug) {
+      return repo().findWhere((job) => job.slug === slug)[0] ?? null;
     },
     listJobs(query = {}) {
       let items = repo().list();
@@ -70,6 +85,7 @@ export function createJobService({ store }) {
         throw new ValidationError('Invalid job status', { status: `must be one of: ${JOB_STATUSES.join(', ')}` });
       }
       checkRanges({ ...existing, ...data });
+      if (data.title && data.title !== existing.title) data.slug = uniqueSlug(data.title, id);
       return repo().update(id, data, version);
     },
     archiveJob(id, expectedVersion = null) {
