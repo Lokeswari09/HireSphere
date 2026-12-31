@@ -13,6 +13,7 @@ import { createCorsMiddleware } from './http/middleware/cors.js';
 
 import { registerDepartmentRoutes } from './api/department-routes.js';
 import { registerJobRoutes } from './api/job-routes.js';
+import { registerJobSearchRoutes } from './api/job-search-routes.js';
 
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
@@ -41,5 +42,6 @@ export function createApplication(options = {}) {
   registerAuthRoutes(app);
   registerDepartmentRoutes(app);
   registerJobRoutes(app);
+  registerJobSearchRoutes(app);
   return app;
 }
