@@ -9,5 +9,13 @@ export function registerInterviewRoutes(app) {
 
   app.get('/api/interviews', (ctx) => ({ status: 200, body: interviews.listInterviews(ctx.query) }));
   app.post('/api/interviews', manage, (ctx) => created(ctx, interviews.createInterview(ctx.body)));
+  app.post('/api/interviews/:id/panel', manage, (ctx) => ({
+    status: 200,
+    body: interviews.addPanelMember(ctx.params.id, ctx.body?.userId),
+  }));
+  app.delete('/api/interviews/:id/panel/:userId', manage, (ctx) => ({
+    status: 200,
+    body: interviews.removePanelMember(ctx.params.id, ctx.params.userId),
+  }));
   app.get('/api/interviews/:id', (ctx) => ({ status: 200, body: interviews.getInterview(ctx.params.id) }));
 }
