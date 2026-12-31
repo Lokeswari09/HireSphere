@@ -11,6 +11,17 @@ npm test        # run the test suite
 npm start       # start the API server (default port 3000)
 ```
 
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `3000` | HTTP listen port |
+| `NODE_ENV` | `development` | `development`, `test`, or `production` |
+| `DATA_DIR` | `./data` | Directory for persisted data |
+| `PERSIST_DATA` | `false` | Persist store snapshots atomically to `DATA_DIR/store.json` |
+| `SESSION_SECRET` | dev default | HMAC key for signed tokens (32+ chars required in production) |
+| `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed browser origins |
+
 ## Architecture
 
 HireSphere uses a layered, zero-dependency Node.js ESM architecture:
