@@ -10,6 +10,10 @@ export function registerScreeningEvaluationRoutes(app) {
     status: 200,
     body: service.evaluateJob(ctx.params.id, { minScoreOverride: ctx.body?.minScore ?? null }),
   }));
+  app.post('/api/jobs/:id/rescreen', manage, (ctx) => ({
+    status: 200,
+    body: service.evaluateJob(ctx.params.id, { minScoreOverride: ctx.body?.minScore ?? null }),
+  }));
   app.post('/api/applications/:id/screen', manage, (ctx) => ({
     status: 200,
     body: service.evaluate(ctx.params.id, { minScoreOverride: ctx.body?.minScore ?? null }),
