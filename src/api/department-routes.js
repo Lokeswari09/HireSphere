@@ -8,6 +8,10 @@ export function registerDepartmentRoutes(app) {
   const manage = [requireRoles('admin', 'manager')];
 
   app.get('/api/departments', (ctx) => ({ status: 200, body: { items: departments.listDepartments() } }));
+  app.get('/api/departments/summary', (ctx) => ({
+    status: 200,
+    body: { items: departments.getDepartmentSummary() },
+  }));
   app.post('/api/departments', manage, (ctx) => created(ctx, departments.createDepartment(ctx.body)));
   app.get('/api/departments/:id', (ctx) => ({ status: 200, body: departments.getDepartment(ctx.params.id) }));
   app.patch('/api/departments/:id', manage, (ctx) => ({

@@ -9,6 +9,21 @@ export function createDepartmentService({ store }) {
     if (found.length > 0) throw new ConflictError('Department name already exists', { name });
   }
 
+  function getDepartmentSummary() {
+    const employees = store.collection('employees').list();
+    return repo().list().map((dept) => {
+      const jobs = store.collection('jobs').findWhere((job) => job.departmentId === dept.id);
+      return {
+        id: dept.id,
+        name: dept.name,
+        headcount: employees.filter((employee) => employee.departmentId === dept.id && employee.status === 'active').length,
+        openRoles: jobs.filter((job) => job.status === 'published').length,
+        draftRoles: jobs.filter((job) => job.status === 'draft').length,
+        totalRoles: jobs.length,
+      };
+    });
+  }
+
   return {
     createDepartment(input) {
       const data = validateDepartmentInput(input);
@@ -17,7 +32,7 @@ export function createDepartmentService({ store }) {
         name: data.name,
         code: data.code ?? null,
         description: data.description ?? null,
-      }, 'dep');
+      });
     },
     getDepartment(id) {
       return repo().get(id);
@@ -25,6 +40,7 @@ export function createDepartmentService({ store }) {
     listDepartments() {
       return repo().list();
     },
+    getDepartmentSummary,
     updateDepartment(id, input) {
       const existing = repo().get(id);
       const expectedVersion = input?.version;
