@@ -5,6 +5,9 @@ import { createStore } from './storage/store.js';
 import { createApp as createHttpApp } from './http/app.js';
 import { createAuthService } from './services/auth-service.js';
 import { registerAuthRoutes } from './api/auth-routes.js';
+import { createAuthMiddleware } from './http/middleware/rbac.js';
+
+export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
   const config = options.config ?? loadConfig(options.env ?? {});
@@ -19,6 +22,7 @@ export function createApplication(options = {}) {
 
   const app = createHttpApp({ context: { config, clock, logger, store, services: {} } });
   app.context.services.auth = createAuthService({ store, config, clock });
+  app.use(createAuthMiddleware(app.context.services.auth, { publicPaths: PUBLIC_PATHS }));
   registerAuthRoutes(app);
   return app;
 }

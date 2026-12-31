@@ -1,11 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createApplication } from '../../src/app.js';
-import { json, created } from '../../src/http/app.js';
+import { createApp } from '../../src/http/app.js';
+import { loadConfig } from '../../src/core/config.js';
+import { createClock } from '../../src/core/clock.js';
+import { createLogger } from '../../src/core/logger.js';
+import { createStore } from '../../src/storage/store.js';
+import { created } from '../../src/http/app.js';
 import { ConflictError } from '../../src/core/errors.js';
 
 function makeApp() {
-  const app = createApplication({ env: { NODE_ENV: 'test' } });
+  const app = createApp({
+    context: {
+      config: loadConfig({ NODE_ENV: 'test' }),
+      clock: createClock(),
+      logger: createLogger({ sink: () => {} }),
+      store: createStore(),
+    },
+  });
   app.get('/api/ping', () => ({ pong: true }));
   app.get('/api/items/:id', (ctx) => ({ id: ctx.params.id, q: ctx.query.q }));
   app.post('/api/items', (ctx) => created(ctx, { received: ctx.body }));
