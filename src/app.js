@@ -7,6 +7,7 @@ import { createAuthService } from './services/auth-service.js';
 import { registerAuthRoutes } from './api/auth-routes.js';
 import { createAuthMiddleware } from './http/middleware/rbac.js';
 import { createSecurityHeadersMiddleware } from './http/middleware/security-headers.js';
+import { createRequestContextMiddleware } from './http/middleware/request-context.js';
 
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
@@ -23,6 +24,7 @@ export function createApplication(options = {}) {
 
   const app = createHttpApp({ context: { config, clock, logger, store, services: {} } });
   app.context.services.auth = createAuthService({ store, config, clock });
+  app.use(createRequestContextMiddleware({ logger, clock }));
   app.use(createSecurityHeadersMiddleware({ nodeEnv: config.nodeEnv }));
   app.use(createAuthMiddleware(app.context.services.auth, { publicPaths: PUBLIC_PATHS }));
   registerAuthRoutes(app);
