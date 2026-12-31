@@ -9,6 +9,7 @@ import { createAuthMiddleware } from './http/middleware/rbac.js';
 import { createSecurityHeadersMiddleware } from './http/middleware/security-headers.js';
 import { createRequestContextMiddleware } from './http/middleware/request-context.js';
 import { createRateLimitMiddleware } from './http/middleware/rate-limit.js';
+import { createCorsMiddleware } from './http/middleware/cors.js';
 
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
@@ -26,6 +27,7 @@ export function createApplication(options = {}) {
   const app = createHttpApp({ context: { config, clock, logger, store, services: {} } });
   app.context.services.auth = createAuthService({ store, config, clock });
   app.use(createRequestContextMiddleware({ logger, clock }));
+  app.use(createCorsMiddleware({ allowedOrigins: config.corsOrigins }));
   app.use(createSecurityHeadersMiddleware({ nodeEnv: config.nodeEnv }));
   app.use(createRateLimitMiddleware({
     max: config.rateLimitMax,

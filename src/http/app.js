@@ -69,7 +69,10 @@ export function createApp({ context, middleware = [] } = {}) {
     };
 
     try {
-      for (const fn of plugins) await fn(ctx);
+      for (const fn of plugins) {
+        await fn(ctx);
+        if (ctx.response) return ctx.response;
+      }
       if (ctx.rawBody !== undefined && ctx.rawBody !== null && ctx.rawBody !== '') {
         if (typeof ctx.rawBody === 'string') {
           try {
