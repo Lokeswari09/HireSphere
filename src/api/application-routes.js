@@ -7,6 +7,10 @@ export function registerApplicationRoutes(app) {
   app.context.services.applications = applications;
   const manage = [requireRoles('admin', 'recruiter')];
 
+  app.post('/api/applications/bulk-transition', manage, (ctx) => ({
+    status: 200,
+    body: { items: applications.bulkTransition(ctx.body?.ids, ctx.body?.status, { actorId: ctx.user?.id }) },
+  }));
   app.get('/api/applications', (ctx) => ({ status: 200, body: applications.listApplications(ctx.query) }));
   app.post('/api/applications', manage, (ctx) => created(ctx, applications.createApplication(ctx.body)));
   app.post('/api/applications/:id/transition', manage, (ctx) => ({
