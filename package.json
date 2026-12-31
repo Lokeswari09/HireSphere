@@ -1,0 +1,14 @@
+{
+  "name": "hiresphere",
+  "version": "0.1.0",
+  "description": "Intelligent recruitment and workforce management platform",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  }
+}
