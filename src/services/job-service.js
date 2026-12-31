@@ -1,10 +1,11 @@
 import { JOB_STATUSES } from '../core/constants.js';
-import { ConflictError, NotFoundError, ValidationError } from '../core/errors.js';
-import { slugify, validateJobInput } from '../domain/job.js';
+import { ConflictError, ValidationError } from '../core/errors.js';
+import { assertJobTransition, slugify, validateJobInput } from '../domain/job.js';
 import { filterBy, matchesText, paginate, sortBy } from '../core/query.js';
 
-export function createJobService({ store }) {
+export function createJobService({ store, clock }) {
   const repo = () => store.collection('jobs');
+  const now = () => (clock ? clock.iso() : new Date().toISOString());
 
   function assertDepartment(departmentId) {
     if (!store.collection('departments').find(departmentId)) {
@@ -30,6 +31,12 @@ export function createJobService({ store }) {
       suffix += 1;
     }
     return candidate;
+  }
+
+  function transition(id, next, fields = {}) {
+    const existing = repo().get(id);
+    assertJobTransition(existing.status, next);
+    return repo().update(id, { ...fields, status: next }, existing.version);
   }
 
   return {
@@ -73,6 +80,12 @@ export function createJobService({ store }) {
       items = sortBy(items, query.sort ?? 'createdAt', query.order);
       return paginate(items, query);
     },
+    publishJob(id) {
+      return transition(id, 'published', { postedAt: now() });
+    },
+    closeJob(id) {
+      return transition(id, 'closed', { closedAt: now() });
+    },
     updateJob(id, input, expectedVersion = null) {
       const existing = repo().get(id);
       const version = Number(input?.version ?? expectedVersion);
@@ -81,9 +94,7 @@ export function createJobService({ store }) {
       }
       const data = validateJobInput(input, { partial: true });
       if (data.departmentId) assertDepartment(data.departmentId);
-      if (data.status && !JOB_STATUSES.includes(data.status)) {
-        throw new ValidationError('Invalid job status', { status: `must be one of: ${JOB_STATUSES.join(', ')}` });
-      }
+      if (data.status) assertJobTransition(existing.status, data.status);
       checkRanges({ ...existing, ...data });
       if (data.title && data.title !== existing.title) data.slug = uniqueSlug(data.title, id);
       return repo().update(id, data, version);
@@ -93,6 +104,7 @@ export function createJobService({ store }) {
       if (expectedVersion !== null && existing.version !== Number(expectedVersion)) {
         throw new ConflictError('Job was modified concurrently', { currentVersion: existing.version });
       }
+      assertJobTransition(existing.status, 'archived');
       return repo().update(id, { status: 'archived' }, existing.version);
     },
   };
