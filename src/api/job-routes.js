@@ -1,6 +1,19 @@
 import { created, noContent } from '../http/app.js';
 import { requireRoles } from '../http/middleware/rbac.js';
 import { createJobService } from '../services/job-service.js';
+import { toCsv } from '../http/csv.js';
+
+const CSV_COLUMNS = [
+  { key: 'id', label: 'ID' },
+  { key: 'title', label: 'Title' },
+  { key: 'slug', label: 'Slug' },
+  { key: 'status', label: 'Status' },
+  { key: 'location', label: 'Location' },
+  { key: 'employmentType', label: 'Employment Type' },
+  { key: 'skills', label: 'Skills' },
+  { key: 'salaryMin', label: 'Salary Min' },
+  { key: 'salaryMax', label: 'Salary Max' },
+];
 
 export function registerJobRoutes(app) {
   const jobs = createJobService({ store: app.context.store, clock: app.context.clock });
@@ -8,6 +21,19 @@ export function registerJobRoutes(app) {
   const manage = [requireRoles('admin', 'recruiter', 'manager')];
 
   app.get('/api/jobs', (ctx) => ({ status: 200, body: jobs.listJobs(ctx.query) }));
+  app.get('/api/jobs/export.csv', (ctx) => {
+    const csv = toCsv(jobs.listJobs({ ...ctx.query, pageSize: '100' }).items, CSV_COLUMNS);
+    ctx.response = {
+      status: 200,
+      headers: {
+        ...ctx.responseHeaders,
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': 'attachment; filename="hiresphere-jobs.csv"',
+      },
+      body: csv,
+    };
+    return ctx.response;
+  });
   app.post('/api/jobs', manage, (ctx) => created(ctx, jobs.createJob(ctx.body)));
   app.get('/api/jobs/slug/:slug', (ctx) => {
     const job = jobs.getBySlug(ctx.params.slug);
