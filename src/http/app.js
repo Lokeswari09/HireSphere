@@ -5,6 +5,8 @@ import { toErrorEnvelope, ValidationError, NotFoundError } from '../core/errors.
 import { HTTP_STATUS } from '../core/constants.js';
 
 export function json(ctx, status, body) {
+  const finalize = ctx.state?.finalize;
+  if (finalize) finalize(status);
   ctx.response = { status, headers: { ...ctx.responseHeaders, 'content-type': 'application/json; charset=utf-8' }, body };
   return ctx.response;
 }
@@ -58,6 +60,7 @@ export function createApp({ context, middleware = [] } = {}) {
       query: Object.fromEntries(url.searchParams.entries()),
       params: {},
       headers: { ...(input.headers ?? {}) },
+      state: {},
       rawBody: input.rawBody ?? input.body,
       body: undefined,
       user: null,
