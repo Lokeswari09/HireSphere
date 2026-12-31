@@ -28,4 +28,4 @@ export const APPLICATION_STATUSES = Object.freeze([
   'applied', 'screening', 'interview', 'offer', 'hired', 'rejected', 'withdrawn',
 ]);
 export const INTERVIEW_STATUSES = Object.freeze(['scheduled', 'completed', 'cancelled']);
-export const EMPLOYEE_STATUSES = Object.freeze(['active', 'on_leave', 'terminated']);
+export const EMPLOYEE_STATUSES = Object.freeze(['onboarding', 'active', 'on_leave', 'terminated']);

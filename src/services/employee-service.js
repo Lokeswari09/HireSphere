@@ -1,5 +1,6 @@
 import { ConflictError, ValidationError } from '../core/errors.js';
 import { validateEmployeeInput } from '../domain/employee.js';
+import { assertEmployeeTransition } from '../domain/employee-workflow.js';
 
 export function createEmployeeService({ store }) {
   const repo = () => store.collection('employees');
@@ -35,6 +36,22 @@ export function createEmployeeService({ store }) {
         throw new ConflictError('Employee email already exists', { email: data.email });
       }
       return repo().update(id, data, input.version);
+    },
+    transitionStatus(id, next, note = null) {
+      const existing = repo().get(id);
+      assertEmployeeTransition(existing.status, next);
+      const updated = repo().update(id, { status: next }, existing.version);
+      store.collection('employee_events').insert({
+        employeeId: id,
+        from: existing.status,
+        to: next,
+        note,
+      });
+      return updated;
+    },
+    listEvents(id) {
+      repo().get(id);
+      return store.collection('employee_events').findWhere((e) => e.employeeId === id);
     },
     listEmployees(query = {}) {
       let items = repo().list();
