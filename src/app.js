@@ -29,6 +29,7 @@ import { registerScreeningEvaluationRoutes } from './api/screening-evaluation-ro
 import { registerScreeningBreakdownRoutes } from './api/screening-breakdown-routes.js';
 import { registerResumeDedupeRoutes } from './api/resume-dedupe-routes.js';
 import { registerScreeningAuditRoutes } from './api/screening-audit-routes.js';
+import { registerInterviewRoutes } from './api/interview-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -71,5 +72,6 @@ export function createApplication(options = {}) {
   registerScreeningBreakdownRoutes(app);
   registerResumeDedupeRoutes(app);
   registerScreeningAuditRoutes(app);
+  registerInterviewRoutes(app);
   return app;
 }
