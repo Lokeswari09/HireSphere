@@ -44,6 +44,7 @@ import { registerCompensationRoutes } from './api/compensation-routes.js';
 import { registerLeaveRoutes } from './api/leave-routes.js';
 import { registerPerformanceReviewRoutes } from './api/performance-review-routes.js';
 import { registerOffboardingRoutes } from './api/offboarding-routes.js';
+import { registerFunnelAnalyticsRoutes } from './api/funnel-analytics-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -101,5 +102,6 @@ export function createApplication(options = {}) {
   registerLeaveRoutes(app);
   registerPerformanceReviewRoutes(app);
   registerOffboardingRoutes(app);
+  registerFunnelAnalyticsRoutes(app);
   return app;
 }
