@@ -1,6 +1,7 @@
 import { ConflictError, ValidationError } from '../core/errors.js';
 import { validateApplicationInput } from '../domain/application.js';
 import { filterBy, matchesText, paginate, sortBy } from '../core/query.js';
+import { assertApplicationTransition } from '../domain/application-workflow.js';
 
 export function createApplicationService({ store }) {
   const repo = () => store.collection('applications');
@@ -27,6 +28,23 @@ export function createApplicationService({ store }) {
       if (query.q) items = items.filter((a) => matchesText(a, ['coverLetter', 'status'], query.q));
       items = sortBy(items, query.sort ?? 'createdAt', query.order);
       return paginate(items, query);
+    },
+    transitionApplication(id, next, { note = '', actorId = null } = {}) {
+      const existing = repo().get(id);
+      assertApplicationTransition(existing.status, next);
+      const updated = repo().update(id, { status: next }, existing.version);
+      store.collection('application_events').insert({
+        applicationId: id,
+        fromStatus: existing.status,
+        toStatus: next,
+        note: typeof note === 'string' ? note.slice(0, 1000) : '',
+        actorId,
+      });
+      return updated;
+    },
+    listEvents(id) {
+      repo().get(id);
+      return store.collection('application_events').findWhere((e) => e.applicationId === id);
     },
   };
 }

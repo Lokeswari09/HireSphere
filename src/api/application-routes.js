@@ -9,5 +9,16 @@ export function registerApplicationRoutes(app) {
 
   app.get('/api/applications', (ctx) => ({ status: 200, body: applications.listApplications(ctx.query) }));
   app.post('/api/applications', manage, (ctx) => created(ctx, applications.createApplication(ctx.body)));
+  app.post('/api/applications/:id/transition', manage, (ctx) => ({
+    status: 200,
+    body: applications.transitionApplication(ctx.params.id, ctx.body?.status, {
+      note: ctx.body?.note,
+      actorId: ctx.user?.id,
+    }),
+  }));
+  app.get('/api/applications/:id/events', (ctx) => ({
+    status: 200,
+    body: { items: applications.listEvents(ctx.params.id) },
+  }));
   app.get('/api/applications/:id', (ctx) => ({ status: 200, body: applications.getApplication(ctx.params.id) }));
 }
