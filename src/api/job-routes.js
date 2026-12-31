@@ -9,6 +9,11 @@ export function registerJobRoutes(app) {
 
   app.get('/api/jobs', (ctx) => ({ status: 200, body: jobs.listJobs(ctx.query) }));
   app.post('/api/jobs', manage, (ctx) => created(ctx, jobs.createJob(ctx.body)));
+  app.get('/api/jobs/slug/:slug', (ctx) => {
+    const job = jobs.getBySlug(ctx.params.slug);
+    if (!job) return { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Job not found' } } };
+    return { status: 200, body: job };
+  });
   app.get('/api/jobs/:id', (ctx) => ({ status: 200, body: jobs.getJob(ctx.params.id) }));
   app.patch('/api/jobs/:id', manage, (ctx) => ({
     status: 200,

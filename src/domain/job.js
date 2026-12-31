@@ -8,6 +8,16 @@ export const JOB_TRANSITIONS = Object.freeze({
   archived: [],
 });
 
+export function slugify(value) {
+  return String(value ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80) || 'job';
+}
+
 export function assertJobTransition(current, next) {
   if (!JOB_STATUSES.includes(next)) {
     throw new ValidationError('Invalid job status', { status: `must be one of: ${JOB_STATUSES.join(', ')}` });
