@@ -48,12 +48,18 @@ export function createScreeningEvaluationService(deps) {
     evaluateJob(jobId, options = {}) {
       deps.store.collection('jobs').get(jobId);
       const applications = deps.store.collection('applications').findWhere((a) => a.jobId === jobId);
+      const before = new Map(applications.map((a) => {
+        const existing = deps.store.collection('screening_results').findWhere((r) => r.applicationId === a.id)[0];
+        return [a.id, existing?.decision ?? null];
+      }));
       const items = applications.map((a) => this.evaluate(a.id, options));
+      const changed = items.filter((i) => before.get(i.applicationId) !== null && before.get(i.applicationId) !== i.decision).length;
       return {
         jobId,
         evaluated: items.length,
         shortlisted: items.filter((i) => i.decision === 'shortlist').length,
         rejected: items.filter((i) => i.decision === 'reject').length,
+        changedDecisions: changed,
         items,
       };
     },
