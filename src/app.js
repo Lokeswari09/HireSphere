@@ -40,6 +40,7 @@ import { registerEmployeeDirectoryRoutes } from './api/employee-directory-routes
 import { registerOrgChartRoutes } from './api/org-chart-routes.js';
 import { registerOnboardingChecklistRoutes } from './api/onboarding-checklist-routes.js';
 import { registerEmployeeContactRoutes } from './api/employee-contact-routes.js';
+import { registerCompensationRoutes } from './api/compensation-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -93,5 +94,6 @@ export function createApplication(options = {}) {
   registerOrgChartRoutes(app);
   registerOnboardingChecklistRoutes(app);
   registerEmployeeContactRoutes(app);
+  registerCompensationRoutes(app);
   return app;
 }
