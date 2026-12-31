@@ -46,5 +46,17 @@ export function createApplicationService({ store }) {
       repo().get(id);
       return store.collection('application_events').findWhere((e) => e.applicationId === id);
     },
+    bulkTransition(ids, next, options = {}) {
+      if (!Array.isArray(ids) || ids.length === 0 || ids.length > 100) {
+        throw new ValidationError('Invalid application ids', { ids: 'must be an array of 1-100 ids' });
+      }
+      return ids.map((id) => {
+        try {
+          return { id, status: 'ok', application: this.transitionApplication(id, next, options) };
+        } catch (error) {
+          return { id, status: 'failed', code: error.code ?? 'ERROR', message: error.message };
+        }
+      });
+    },
   };
 }
