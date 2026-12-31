@@ -1,5 +1,6 @@
 import { ValidationError } from '../core/errors.js';
 import { validateInterviewInput } from '../domain/interview.js';
+import { assertInterviewTransition } from '../domain/interview-workflow.js';
 
 export function createInterviewService({ store }) {
   const repo = () => store.collection('interviews');
@@ -62,6 +63,11 @@ export function createInterviewService({ store }) {
       const panel = (existing.panel ?? []).filter((member) => member !== userId);
       if (panel.length === 0) throw new ValidationError('Panel cannot be empty', { userId: 'at least one member required' });
       return repo().update(id, { panel }, existing.version);
+    },
+    transitionInterview(id, next) {
+      const existing = repo().get(id);
+      assertInterviewTransition(existing.status, next);
+      return repo().update(id, { status: next }, existing.version);
     },
     getInterview(id) {
       return repo().get(id);
