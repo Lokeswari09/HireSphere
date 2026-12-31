@@ -38,6 +38,7 @@ import { registerInterviewReportRoutes } from './api/interview-report-routes.js'
 import { registerEmployeeRoutes } from './api/employee-routes.js';
 import { registerEmployeeDirectoryRoutes } from './api/employee-directory-routes.js';
 import { registerOrgChartRoutes } from './api/org-chart-routes.js';
+import { registerOnboardingChecklistRoutes } from './api/onboarding-checklist-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -89,5 +90,6 @@ export function createApplication(options = {}) {
   registerEmployeeRoutes(app);
   registerEmployeeDirectoryRoutes(app);
   registerOrgChartRoutes(app);
+  registerOnboardingChecklistRoutes(app);
   return app;
 }
