@@ -27,6 +27,7 @@ import { registerJobMatchRoutes } from './api/job-match-routes.js';
 import { registerScreeningRulesRoutes } from './api/screening-rules-routes.js';
 import { registerScreeningEvaluationRoutes } from './api/screening-evaluation-routes.js';
 import { registerScreeningBreakdownRoutes } from './api/screening-breakdown-routes.js';
+import { registerResumeDedupeRoutes } from './api/resume-dedupe-routes.js';
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -67,5 +68,6 @@ export function createApplication(options = {}) {
   registerScreeningRulesRoutes(app);
   registerScreeningEvaluationRoutes(app);
   registerScreeningBreakdownRoutes(app);
+  registerResumeDedupeRoutes(app);
   return app;
 }
