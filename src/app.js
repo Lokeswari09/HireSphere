@@ -11,6 +11,8 @@ import { createRequestContextMiddleware } from './http/middleware/request-contex
 import { createRateLimitMiddleware } from './http/middleware/rate-limit.js';
 import { createCorsMiddleware } from './http/middleware/cors.js';
 
+import { registerDepartmentRoutes } from './api/department-routes.js';
+
 export const PUBLIC_PATHS = Object.freeze(['/api/auth/register', '/api/auth/login']);
 
 export function createApplication(options = {}) {
@@ -36,5 +38,6 @@ export function createApplication(options = {}) {
   }));
   app.use(createAuthMiddleware(app.context.services.auth, { publicPaths: PUBLIC_PATHS }));
   registerAuthRoutes(app);
+  registerDepartmentRoutes(app);
   return app;
 }

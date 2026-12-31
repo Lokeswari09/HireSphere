@@ -28,26 +28,20 @@ export function createApp({ context, middleware = [] } = {}) {
     plugins.push(fn);
     return appContext;
   };
-  appContext.get = (pattern, handler, opts) => {
-    router.add('GET', pattern, handler, opts);
-    return appContext;
-  };
-  appContext.post = (pattern, handler, opts) => {
-    router.add('POST', pattern, handler, opts);
-    return appContext;
-  };
-  appContext.patch = (pattern, handler, opts) => {
-    router.add('PATCH', pattern, handler, opts);
-    return appContext;
-  };
-  appContext.put = (pattern, handler, opts) => {
-    router.add('PUT', pattern, handler, opts);
-    return appContext;
-  };
-  appContext.delete = (pattern, handler, opts) => {
-    router.add('DELETE', pattern, handler, opts);
-    return appContext;
-  };
+  function route(method) {
+    return (pattern, ...rest) => {
+      const hasMiddleware = Array.isArray(rest[0]);
+      const handler = hasMiddleware ? rest[1] : rest[0];
+      const opts = hasMiddleware ? { middleware: rest[0] } : (rest[1] ?? {});
+      router.add(method, pattern, handler, opts);
+      return appContext;
+    };
+  }
+  appContext.get = route('GET');
+  appContext.post = route('POST');
+  appContext.patch = route('PATCH');
+  appContext.put = route('PUT');
+  appContext.delete = route('DELETE');
 
   async function handle(input = {}) {
     const requestId = input.headers?.['x-request-id'] || createId('req');
